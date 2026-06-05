@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1340A6">
+  <title>CatatDuit — Keuangan Pribadi</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════ -->
+<!--  SCREEN: LOGIN                          -->
+<!-- ════════════════════════════════════════ -->
+<div id="screen-login" class="screen">
+  <div class="login-hero">
+    <div class="login-logo">💰</div>
+    <h1>CatatDuit</h1>
+    <p>Catat pemasukan &amp; pengeluaran harian</p>
+  </div>
+
+  <div class="login-sheet">
+    <div class="login-tab-row">
+      <button class="tab-btn" id="tab-login" onclick="switchAuthTab('login')">Masuk</button>
+      <button class="tab-btn" id="tab-reg"   onclick="switchAuthTab('reg')">Daftar</button>
+    </div>
+
+    <!-- Form Login -->
+    <div class="form-wrap" id="form-login">
+      <div id="alert-login" class="f-alert"></div>
+      <div class="f-group">
+        <label class="f-label" for="login-email">Email</label>
+        <input class="f-input" type="email" id="login-email" placeholder="email@contoh.com" autocomplete="email">
+      </div>
+      <div class="f-group">
+        <label class="f-label" for="login-pass">Password</label>
+        <input class="f-input" type="password" id="login-pass" placeholder="Minimal 6 karakter" autocomplete="current-password">
+      </div>
+      <button class="btn-primary" id="btn-login" onclick="doLogin()">Masuk</button>
+    </div>
+
+    <!-- Form Register -->
+    <div class="form-wrap" id="form-reg">
+      <div id="alert-reg" class="f-alert"></div>
+      <div class="f-group">
+        <label class="f-label" for="reg-name">Nama Lengkap</label>
+        <input class="f-input" type="text" id="reg-name" placeholder="Nama kamu" autocomplete="name">
+      </div>
+      <div class="f-group">
+        <label class="f-label" for="reg-email">Email</label>
+        <input class="f-input" type="email" id="reg-email" placeholder="email@contoh.com" autocomplete="email">
+      </div>
+      <div class="f-group">
+        <label class="f-label" for="reg-pass">Password</label>
+        <input class="f-input" type="password" id="reg-pass" placeholder="Minimal 6 karakter" autocomplete="new-password">
+      </div>
+      <button class="btn-primary" id="btn-reg" onclick="doRegister()">Buat Akun</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!--  SCREEN: APP                            -->
+<!-- ════════════════════════════════════════ -->
+<div id="screen-app" class="screen">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <span class="topbar-icon">💰</span>
+        <span class="topbar-title">CatatDuit</span>
+      </div>
+      <div class="topbar-right">
+        <div class="user-chip" id="user-name">User</div>
+        <button class="btn-logout" onclick="doLogout()" aria-label="Keluar">⏏</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── TAB: HOME ── -->
+  <div id="tab-home" class="app-tab">
+
+    <!-- Hero Balance -->
+    <div class="balance-hero">
+      <div class="balance-label" id="label-bal">Saldo</div>
+      <div class="balance-amount" id="balance-val">Rp 0</div>
+      <div class="summary-row">
+        <div class="sum-card">
+          <div class="sum-card-label">⬆ Pemasukan</div>
+          <div class="sum-card-val" id="sum-income">Rp 0</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-card-label">⬇ Pengeluaran</div>
+          <div class="sum-card-val" id="sum-expense">Rp 0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Tambah Transaksi -->
+      <div class="card">
+        <div class="card-header">Tambah Transaksi</div>
+        <div class="card-body">
+          <div class="inp-full">
+            <label class="inp-label" for="inp-desc">Deskripsi</label>
+            <input class="inp" type="text" id="inp-desc" placeholder="Contoh: Gaji bulan ini, Makan siang..." maxlength="100">
+          </div>
+          <div class="inp-row">
+            <div>
+              <label class="inp-label" for="inp-amount">Nominal (Rp)</label>
+              <input class="inp" type="number" id="inp-amount" placeholder="50000" min="1">
+            </div>
+            <div>
+              <label class="inp-label" for="inp-cat">Kategori</label>
+              <select class="inp" id="inp-cat">
+                <option value="Umum">Umum</option>
+                <option value="Makanan">Makanan</option>
+                <option value="Transport">Transport</option>
+                <option value="Belanja">Belanja</option>
+                <option value="Hiburan">Hiburan</option>
+                <option value="Kesehatan">Kesehatan</option>
+                <option value="Gaji">Gaji</option>
+                <option value="Bisnis">Bisnis</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-inc" onclick="addTx('income')">+ Pemasukan</button>
+            <button class="btn-exp" onclick="addTx('expense')">− Pengeluaran</button>
+          </div>
+          <div class="form-msg" id="form-msg"></div>
+        </div>
+      </div>
+
+      <!-- Transaksi Terbaru -->
+      <div class="card">
+        <div class="card-header">
+          <span>Transaksi Terbaru</span>
+          <span id="tx-count" style="font-size:11px;color:var(--b4);font-weight:500;text-transform:none;letter-spacing:0"></span>
+        </div>
+        <div class="filter-wrap">
+          <button class="chip active" data-filter="all"     onclick="setFilter('all',this)">Semua</button>
+          <button class="chip"        data-filter="income"  onclick="setFilter('income',this)">Masuk</button>
+          <button class="chip"        data-filter="expense" onclick="setFilter('expense',this)">Keluar</button>
+          <select class="cat-select" id="cat-filter" onchange="applyCatFilter()">
+            <option value="all">Semua Kategori</option>
+            <option value="Makanan">Makanan</option>
+            <option value="Transport">Transport</option>
+            <option value="Belanja">Belanja</option>
+            <option value="Hiburan">Hiburan</option>
+            <option value="Kesehatan">Kesehatan</option>
+            <option value="Gaji">Gaji</option>
+            <option value="Bisnis">Bisnis</option>
+            <option value="Umum">Umum</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div class="tx-list" id="tx-list"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── TAB: GRAFIK ── -->
+  <div id="tab-chart" class="app-tab">
+    <div class="content" style="padding-top:1.5rem">
+      <div class="card">
+        <div class="card-header">Grafik per Kategori</div>
+        <div class="card-body">
+          <div id="cat-chart" style="display:flex;gap:8px;align-items:flex-end;min-height:80px"></div>
+          <div style="display:flex;gap:14px;margin-top:12px">
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--b3);font-weight:600">
+              <div style="width:12px;height:12px;border-radius:3px;background:linear-gradient(to top,var(--b2),var(--b4))"></div>Pemasukan
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#ef4444;font-weight:600">
+              <div style="width:12px;height:12px;border-radius:3px;background:linear-gradient(to top,#ef4444,#fca5a5)"></div>Pengeluaran
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">Ringkasan Keuangan</div>
+        <div class="card-body" id="stats-body" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home"  onclick="showTab('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-lbl">Beranda</span>
+    </button>
+    <button class="nav-btn" id="nav-chart" onclick="showTab('chart');renderStats()">
+      <span class="nav-icon">📊</span>
+      <span class="nav-lbl">Grafik</span>
+    </button>
+  </nav>
+
+</div><!-- /screen-app -->
+
+<script src="js/app.js"></script>
+<script>
+function renderStats() {
+  const income  = transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expense = transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const cats    = ['Makanan','Transport','Belanja','Hiburan','Kesehatan','Gaji','Bisnis','Umum','Lainnya'];
+  const topExp  = cats.map(c=>({
+    c, v: transactions.filter(t=>t.type==='expense'&&t.category===c).reduce((s,t)=>s+t.amount,0)
+  })).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,4);
+
+  const pct = income > 0 ? Math.min(100, Math.round((expense/income)*100)) : 0;
+  const el  = document.getElementById('stats-body');
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="background:var(--b7);border-radius:12px;padding:12px 14px;border:1px solid var(--b6)">
+        <div style="font-size:11px;color:var(--b3);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Total Transaksi</div>
+        <div style="font-size:22px;font-weight:700;color:var(--b2)">${transactions.length}</div>
+      </div>
+      <div style="background:var(--b7);border-radius:12px;padding:12px 14px;border:1px solid var(--b6)">
+        <div style="font-size:11px;color:var(--b3);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Pengeluaran dari Pemasukan</div>
+        <div style="font-size:22px;font-weight:700;color:${pct>80?'#ef4444':'var(--b2)'}">${pct}%</div>
+      </div>
+    </div>
+    ${topExp.length ? `
+    <div style="font-size:12px;font-weight:700;color:var(--b3);text-transform:uppercase;letter-spacing:.04em;margin-top:4px">Top Pengeluaran</div>
+    ${topExp.map(x=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--b7);border-radius:10px;border:1px solid var(--b6)">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:18px">${CAT_ICONS[x.c]||'•'}</span>
+          <span style="font-size:14px;font-weight:600;color:var(--b1)">${x.c}</span>
+        </div>
+        <span style="font-size:14px;font-weight:700;color:#ef4444">−${fmtRp(x.v)}</span>
+      </div>
+    `).join('')}` : '<div style="font-size:13px;color:var(--b4);text-align:center;padding:1rem">Belum ada data pengeluaran.</div>'}
+  `;
+}
+</script>
+</body>
+</html>
